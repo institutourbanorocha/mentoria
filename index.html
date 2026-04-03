@@ -1,0 +1,1833 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentoria Online | Instituto Urbano Rocha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --black-light: #141414;
+            --black-lighter: #1a1a1a;
+            --gold: #d4af37;
+            --gold-light: #e5c158;
+            --gold-dark: #b8941f;
+            --white: #f5f5f5;
+            --gray: #888;
+            --error: #ef4444;
+            --success: #4ade80;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            cursor: pointer;
+        }
+
+        .logo h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            font-size: 0.75rem;
+            color: var(--gray);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: -5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gold);
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        .btn:hover {
+            color: var(--black);
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: var(--black);
+        }
+
+        .btn-primary::before {
+            background: var(--white);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            background: var(--black-lighter);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Main Content */
+        main {
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            padding: 4rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.03) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .hero p.subtitle {
+            font-size: 1.2rem;
+            color: var(--gray);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+        }
+
+        .hero-description {
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--white);
+            opacity: 0.9;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 4rem;
+            margin-top: 4rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Níveis Section */
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 25%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--gold), transparent);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 4rem;
+            font-size: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .level-card {
+            background: var(--black-light);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 3rem 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--gold);
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+
+        .level-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .level-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .level-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .level-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .level-card p {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .level-features {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+
+        .level-features li {
+            padding: 0.5rem 0;
+            color: var(--white);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .level-features li::before {
+            content: '♪';
+            color: var(--gold);
+        }
+
+        /* Pacotes Section */
+        .packages-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .package-card {
+            background: var(--black-light);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .package-card.featured {
+            border: 2px solid var(--gold);
+            transform: scale(1.05);
+            background: var(--black-lighter);
+        }
+
+        .package-card.featured::before {
+            content: 'MAIS POPULAR';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gold);
+            color: var(--black);
+            padding: 0.3rem 1.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .package-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+        }
+
+        .package-card.featured:hover {
+            transform: scale(1.05) translateY(-5px);
+        }
+
+        .package-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .package-credits {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--white);
+            margin: 1rem 0;
+        }
+
+        .package-credits span {
+            font-size: 1rem;
+            color: var(--gray);
+            font-weight: 400;
+        }
+
+        .package-price {
+            font-size: 2.5rem;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .package-price span {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .package-per-session {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .package-discount {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--gold);
+        }
+
+        /* Dashboard Section */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .sidebar {
+            background: var(--black-light);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 2rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .user-info {
+            text-align: center;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .user-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            background: var(--black-lighter);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .user-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            color: var(--gold);
+        }
+
+        .user-email {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+
+        .credits-display {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid var(--gold);
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .credits-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .credits-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 1rem;
+            color: var(--gray);
+            text-decoration: none;
+            transition: var(--transition);
+            border-left: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+            border-left-color: var(--gold);
+        }
+
+        .main-content {
+            background: var(--black-light);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 3rem;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .content-header h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--gold);
+        }
+
+        .sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            background: var(--black-lighter);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            transition: var(--transition);
+        }
+
+        .session-item:hover {
+            border-color: var(--gold);
+        }
+
+        .session-info h4 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .session-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .session-status {
+            padding: 0.5rem 1rem;
+            border: 1px solid;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .session-status.scheduled {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .session-status.completed {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Modal Login */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: var(--black-light);
+            border: 1px solid var(--gold);
+            padding: 3rem;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--gold);
+            transform: rotate(90deg);
+        }
+
+        .modal h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal p {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--gray);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            background: var(--black-lighter);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .form-error {
+            color: var(--error);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+            text-align: center;
+            padding: 0.5rem;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+        }
+
+        .form-error.show {
+            display: block;
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .auth-switch a {
+            color: var(--gold);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--black-light);
+            border: 1px solid var(--gold);
+            padding: 1.5rem 2rem;
+            color: var(--white);
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            max-width: 350px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--error);
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 0.3rem;
+        }
+
+        /* Debug Info */
+        .debug-info {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.8);
+            color: var(--gold);
+            padding: 10px;
+            font-size: 0.7rem;
+            border: 1px solid var(--gold);
+            z-index: 9999;
+            max-width: 300px;
+            display: none;
+        }
+
+        .debug-info.show {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--black-light);
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 3rem 5%;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        .footer-copy {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                top: 0;
+                order: 2;
+            }
+
+            .package-card.featured {
+                transform: scale(1);
+            }
+
+            .package-card.featured:hover {
+                transform: scale(1) translateY(-5px);
+            }
+        }
+
+        /* Decorative Elements */
+        .gold-line {
+            width: 100px;
+            height: 1px;
+            background: var(--gold);
+            margin: 2rem auto;
+        }
+
+        .ornament {
+            text-align: center;
+            color: var(--gold);
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            opacity: 0.5;
+        }
+
+        /* Form success message */
+        .form-success {
+            color: var(--success);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+            text-align: center;
+            padding: 0.5rem;
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid var(--success);
+        }
+
+        .form-success.show {
+            display: block;
+        }
+
+        /* Demo Mode Badge */
+        .demo-badge {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: var(--error);
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            z-index: 9999;
+            display: none;
+        }
+
+        .demo-badge.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Debug Info (pressione F12 para ver) -->
+    <div class="debug-info" id="debug-info"></div>
+    <div class="demo-badge" id="demo-badge">MODO DEMONSTRAÇÃO</div>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo" onclick="showSection('home')">
+                <h1>Mentoria Online</h1>
+                <span>Instituto Urbano Rocha</span>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a onclick="showSection('home')" class="active" data-section="home">Início</a></li>
+                <li><a onclick="showSection('niveis')" data-section="niveis">Níveis</a></li>
+                <li><a onclick="showSection('pacotes')" data-section="pacotes">Pacotes</a></li>
+                <li><a onclick="showSection('dashboard')" data-section="dashboard" id="nav-dashboard" style="display:none">Área do Aluno</a></li>
+            </ul>
+
+            <div class="user-section">
+                <button class="btn" id="login-btn" onclick="openModal()">Entrar</button>
+                <div class="user-avatar" id="user-avatar" onclick="toggleUserMenu()">
+                    👤
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h2>Mentoria Online</h2>
+                    <p class="subtitle">Instituto Urbano Rocha</p>
+                    <div class="gold-line"></div>
+                    <p class="hero-description">
+                        Transforme sua música com orientação personalizada. Nossa mentoria via Zoom 
+                        oferece suporte exclusivo para alunos que buscam aprimoramento técnico, 
+                        resolução de dúvidas e direcionamento estratégico em sua jornada musical.
+                    </p>
+                    <button class="btn btn-primary" onclick="showSection('pacotes')">Começar Agora</button>
+                    
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Níveis de Mentoria</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">50</div>
+                            <div class="stat-label">Minutos por Sessão</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">100%</div>
+                            <div class="stat-label">Personalizado</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Níveis Section -->
+        <section id="niveis" class="section">
+            <h2 class="section-title">Níveis de Mentoria</h2>
+            <p class="section-subtitle">Escolha o caminho que melhor se adapta ao seu momento musical</p>
+            
+            <div class="levels-grid">
+                <div class="level-card" onclick="selectLevel('iniciante')">
+                    <div class="level-icon">🎵</div>
+                    <h3>Nível Iniciante</h3>
+                    <p>Fundamentos e Consolidação para quem está começando ou precisa reforçar bases.</p>
+                    <ul class="level-features">
+                        <li>Teoria musical básica</li>
+                        <li>Harmonia fundamental</li>
+                        <li>Técnica instrumental/vocal</li>
+                        <li>Prática diária orientada</li>
+                        <li>Disciplina de estudo</li>
+                    </ul>
+                </div>
+
+                <div class="level-card" onclick="selectLevel('intermediario')">
+                    <div class="level-icon">🎸</div>
+                    <h3>Nível Intermediário</h3>
+                    <p>Aprimoramento e Expressão para músicos que dominam fundamentos e buscam evolução.</p>
+                    <ul class="level-features">
+                        <li>Refinamento técnico</li>
+                        <li>Articulação e dinâmica</li>
+                        <li>Interpretação musical</li>
+                        <li>Repertório complexo</li>
+                        <li>Análise e criatividade</li>
+                    </ul>
+                </div>
+
+                <div class="level-card" onclick="selectLevel('avancado')">
+                    <div class="level-icon">🎼</div>
+                    <h3>Nível Avançado</h3>
+                    <p>Performance e Direcionamento Profissional para músicos de alto nível.</p>
+                    <ul class="level-features">
+                        <li>Preparação para shows</li>
+                        <li>Improvisação avançada</li>
+                        <li>Arranjo e composição</li>
+                        <li>Estratégia de carreira</li>
+                        <li>Portfólio profissional</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="ornament">❦</div>
+        </section>
+
+        <!-- Pacotes Section -->
+        <section id="pacotes" class="section">
+            <h2 class="section-title">Sistema de Créditos</h2>
+            <p class="section-subtitle">Flexibilidade e economia para sua jornada musical</p>
+            
+            <div class="packages-container">
+                <div class="package-card">
+                    <div class="package-name">Avulso</div>
+                    <div class="package-credits">1 <span>crédito</span></div>
+                    <div class="package-price">R$ 147 <span>/sessão</span></div>
+                    <div class="package-per-session">R$ 147 por sessão</div>
+                    <div class="package-discount">Sem desconto</div>
+                    <button class="btn btn-full" onclick="buyPackage('avulso')">Adquirir</button>
+                </div>
+
+                <div class="package-card">
+                    <div class="package-name">Básico</div>
+                    <div class="package-credits">3 <span>créditos</span></div>
+                    <div class="package-price">R$ 397 <span>total</span></div>
+                    <div class="package-per-session">R$ 132 por sessão</div>
+                    <div class="package-discount">Economia de 10%</div>
+                    <button class="btn btn-full" onclick="buyPackage('basico')">Adquirir</button>
+                </div>
+
+                <div class="package-card featured">
+                    <div class="package-name">Intermediário</div>
+                    <div class="package-credits">5 <span>créditos</span></div>
+                    <div class="package-price">R$ 597 <span>total</span></div>
+                    <div class="package-per-session">R$ 119 por sessão</div>
+                    <div class="package-discount">Economia de 19%</div>
+                    <button class="btn btn-full" onclick="buyPackage('intermediario')">Adquirir</button>
+                </div>
+
+                <div class="package-card">
+                    <div class="package-name">Premium</div>
+                    <div class="package-credits">10 <span>créditos</span></div>
+                    <div class="package-price">R$ 1.097 <span>total</span></div>
+                    <div class="package-per-session">R$ 109 por sessão</div>
+                    <div class="package-discount">Economia de 25% + Prioridade</div>
+                    <button class="btn btn-full" onclick="buyPackage('premium')">Adquirir</button>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 3rem; color: var(--gray); font-size: 0.9rem;">
+                <p>💡 Todos os créditos têm validade de 6 meses a partir da compra</p>
+                <p>Sessões de 50 minutos via Zoom Meeting</p>
+            </div>
+        </section>
+
+        <!-- Dashboard Section (Protected) -->
+        <section id="dashboard" class="section">
+            <h2 class="section-title">Área do Aluno</h2>
+            <p class="section-subtitle">Gerencie seus créditos e acompanhe sua evolução</p>
+            
+            <div class="dashboard-grid">
+                <aside class="sidebar">
+                    <div class="user-info">
+                        <div class="user-avatar-large" id="sidebar-avatar">👤</div>
+                        <div class="user-name" id="sidebar-name">Carregando...</div>
+                        <div class="user-email" id="sidebar-email">...</div>
+                    </div>
+                    
+                    <div class="credits-display">
+                        <div class="credits-number" id="user-credits">0</div>
+                        <div class="credits-label">Créditos Disponíveis</div>
+                    </div>
+                    
+                    <ul class="sidebar-menu">
+                        <li><a class="active" onclick="showDashboardTab('sessions')">Minhas Sessões</a></li>
+                        <li><a onclick="showDashboardTab('schedule')">Agendar Sessão</a></li>
+                        <li><a onclick="showDashboardTab('history')">Histórico</a></li>
+                        <li><a onclick="showDashboardTab('profile')">Meu Perfil</a></li>
+                        <li><a onclick="logout()">Sair</a></li>
+                    </ul>
+                </aside>
+                
+                <div class="main-content">
+                    <div class="content-header">
+                        <h3>Minhas Sessões</h3>
+                        <button class="btn" onclick="openScheduleModal()">+ Nova Sessão</button>
+                    </div>
+                    
+                    <div class="sessions-list" id="sessions-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <p>Nenhuma sessão agendada</p>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Clique em "+ Nova Sessão" para começar</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 3rem; padding: 2rem; background: rgba(212, 175, 55, 0.05); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <h4 style="color: var(--gold); margin-bottom: 1rem;">📊 Seu Progresso</h4>
+                        <p style="color: var(--gray); line-height: 1.6;">
+                            Complete suas sessões regularmente para acompanhar sua evolução musical. 
+                            Cada crédito representa 50 minutos de mentoria personalizada com o Prof. Urbano.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Login/Register Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            
+            <!-- Login Form -->
+            <div id="login-form-container">
+                <h3>Bem-vindo</h3>
+                <p>Entre para acessar sua área do aluno</p>
+                
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Senha</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required minlength="6">
+                    </div>
+                    
+                    <div class="form-error" id="login-error"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full" id="login-submit">
+                        Entrar
+                    </button>
+                </form>
+                
+                <div class="auth-switch">
+                    Não tem conta? <a onclick="toggleAuthMode()">Cadastre-se</a>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="register-form-container" style="display: none;">
+                <h3>Criar Conta</h3>
+                <p>Comece sua jornada musical hoje</p>
+                
+                <form id="register-form" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="register-name" placeholder="Seu Nome" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Senha</label>
+                        <input type="password" id="register-password" placeholder="Mínimo 6 caracteres" required minlength="6">
+                    </div>
+                    
+                    <div class="form-error" id="register-error"></div>
+                    <div class="form-success" id="register-success"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full" id="register-submit">
+                        Criar Conta
+                    </button>
+                </form>
+                
+                <div class="auth-switch">
+                    Já tem conta? <a onclick="toggleAuthMode()">Entre aqui</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-title" id="toast-title">Sucesso</div>
+        <div id="toast-message">Operação realizada com sucesso</div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">Instituto Urbano Rocha</div>
+            <div class="footer-links">
+                <a onclick="showSection('home')">Início</a>
+                <a onclick="showSection('niveis')">Níveis</a>
+                <a onclick="showSection('pacotes')">Pacotes</a>
+                <a onclick="openModal()">Área do Aluno</a>
+            </div>
+            <p class="footer-copy">
+                © 2026 Instituto Urbano Rocha. Todos os direitos reservados.<br>
+                Mentoria Musical Online via Zoom Meeting
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // CONFIGURAÇÃO SUPABASE
+        // ==========================================
+        
+        const SUPABASE_URL = 'https://eolqhaqcsuumgksbrgpn.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVvbHFoYXFjc3V1bWdrc2JyZ3BuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQyNzg0MjAsImV4cCI6MjA4OTg1NDQyMH0.8zPhtj0lSMLN6tz0RjH4I4NbPJdhnEe0rMTW2Rrk3qk';
+        
+        let supabase = null;
+        let isDemoMode = false;
+        let currentUser = null;
+        let userCredits = 0;
+        let isLoginMode = true;
+
+        // Inicialização segura do Supabase
+        function initSupabase() {
+            try {
+                console.log('🔧 Inicializando Supabase...');
+                
+                if (typeof window.supabase === 'undefined') {
+                    throw new Error('Biblioteca Supabase não carregada');
+                }
+                
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                    auth: {
+                        autoRefreshToken: true,
+                        persistSession: true,
+                        detectSessionInUrl: true
+                    }
+                });
+                
+                console.log('✅ Supabase inicializado com sucesso');
+                return true;
+                
+            } catch (error) {
+                console.error('❌ Erro ao inicializar Supabase:', error);
+                enableDemoMode();
+                return false;
+            }
+        }
+
+        // Modo demonstração (fallback)
+        function enableDemoMode() {
+            console.warn('⚠️ ATIVANDO MODO DEMONSTRAÇÃO');
+            isDemoMode = true;
+            document.getElementById('demo-badge').classList.add('show');
+            showToast('Modo Demo', 'Servidor indisponível. Usando modo de demonstração.', 'error');
+        }
+
+        // ==========================================
+        // NAVEGAÇÃO
+        // ==========================================
+        
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+                const activeLink = document.querySelector(`[data-section="${sectionId}"]`);
+                if (activeLink) activeLink.classList.add('active');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if (sectionId === 'dashboard') {
+                checkAuthAndShowDashboard();
+            }
+        }
+
+        // ==========================================
+        // AUTENTICAÇÃO
+        // ==========================================
+        
+        async function checkSession() {
+            if (!supabase || isDemoMode) {
+                console.log('Modo demo ou supabase não inicializado');
+                return;
+            }
+            
+            try {
+                console.log('🔍 Verificando sessão existente...');
+                const { data: { session }, error } = await supabase.auth.getSession();
+                
+                if (error) {
+                    console.error('Erro ao verificar sessão:', error);
+                    return;
+                }
+                
+                if (session) {
+                    console.log('✅ Sessão encontrada:', session.user.email);
+                    currentUser = session.user;
+                    await loadUserData();
+                    updateUIForLoggedUser();
+                } else {
+                    console.log('ℹ️ Nenhuma sessão ativa');
+                }
+            } catch (error) {
+                console.error('Erro ao verificar sessão:', error);
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const submitBtn = document.getElementById('login-submit');
+            const errorDiv = document.getElementById('login-error');
+            
+            console.log('📝 Tentativa de login:', email);
+            
+            // Validação básica
+            if (!email || !password) {
+                errorDiv.textContent = 'Preencha email e senha';
+                errorDiv.classList.add('show');
+                return;
+            }
+            
+            // Loading state
+            submitBtn.innerHTML = '<span class="loading"></span> Entrando...';
+            submitBtn.disabled = true;
+            errorDiv.classList.remove('show');
+            
+            // Modo demonstração
+            if (isDemoMode || !supabase) {
+                console.log('Usando login de demonstração');
+                setTimeout(() => {
+                    currentUser = {
+                        email: email,
+                        user_metadata: { full_name: email.split('@')[0] }
+                    };
+                    userCredits = 5;
+                    handleAuthSuccess();
+                    submitBtn.innerHTML = 'Entrar';
+                    submitBtn.disabled = false;
+                }, 1000);
+                return;
+            }
+            
+            try {
+                console.log('📡 Chamando supabase.auth.signInWithPassword...');
+                
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+                
+                console.log('📥 Resposta:', { data: data ? 'ok' : 'null', error: error ? error.message : 'null' });
+                
+                if (error) {
+                    throw error;
+                }
+                
+                if (!data.user) {
+                    throw new Error('Usuário não retornado');
+                }
+                
+                currentUser = data.user;
+                console.log('✅ Login bem-sucedido:', currentUser.email);
+                
+                await loadUserData();
+                handleAuthSuccess();
+                
+            } catch (error) {
+                console.error('❌ Erro no login:', error);
+                errorDiv.textContent = translateError(error.message || 'Erro desconhecido');
+                errorDiv.classList.add('show');
+                
+                submitBtn.innerHTML = 'Entrar';
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+            const submitBtn = document.getElementById('register-submit');
+            const errorDiv = document.getElementById('register-error');
+            const successDiv = document.getElementById('register-success');
+            
+            // Validação
+            if (!name || !email || !password) {
+                errorDiv.textContent = 'Preencha todos os campos';
+                errorDiv.classList.add('show');
+                return;
+            }
+            
+            if (password.length < 6) {
+                errorDiv.textContent = 'Senha deve ter pelo menos 6 caracteres';
+                errorDiv.classList.add('show');
+                return;
+            }
+            
+            submitBtn.innerHTML = '<span class="loading"></span> Criando...';
+            submitBtn.disabled = true;
+            errorDiv.classList.remove('show');
+            successDiv.classList.remove('show');
+            
+            // Modo demonstração
+            if (isDemoMode || !supabase) {
+                setTimeout(() => {
+                    successDiv.textContent = 'Conta criada! Faça login.';
+                    successDiv.classList.add('show');
+                    submitBtn.innerHTML = 'Criar Conta';
+                    submitBtn.disabled = false;
+                    setTimeout(toggleAuthMode, 2000);
+                }, 1000);
+                return;
+            }
+            
+            try {
+                console.log('📡 Criando conta:', email);
+                
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        data: {
+                            full_name: name
+                        }
+                    }
+                });
+                
+                if (error) throw error;
+                
+                console.log('✅ Conta criada:', data);
+                
+                successDiv.textContent = 'Conta criada! Verifique seu email ou faça login.';
+                successDiv.classList.add('show');
+                document.getElementById('register-form').reset();
+                
+                setTimeout(toggleAuthMode, 2000);
+                
+            } catch (error) {
+                console.error('❌ Erro no registro:', error);
+                errorDiv.textContent = translateError(error.message);
+                errorDiv.classList.add('show');
+            } finally {
+                submitBtn.innerHTML = 'Criar Conta';
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function logout() {
+            if (!supabase || isDemoMode) {
+                currentUser = null;
+                resetUI();
+                showToast('Até logo', 'Você saiu da conta.', 'success');
+                showSection('home');
+                return;
+            }
+            
+            try {
+                const { error } = await supabase.auth.signOut();
+                if (error) throw error;
+                
+                currentUser = null;
+                userCredits = 0;
+                resetUI();
+                showToast('Até logo', 'Você saiu da conta.', 'success');
+                showSection('home');
+                
+            } catch (error) {
+                console.error('Erro no logout:', error);
+                showToast('Erro', 'Falha ao sair.', 'error');
+            }
+        }
+
+        function resetUI() {
+            document.getElementById('login-btn').style.display = 'block';
+            document.getElementById('user-avatar').style.display = 'none';
+            document.getElementById('nav-dashboard').style.display = 'none';
+        }
+
+        // ==========================================
+        // DADOS DO USUÁRIO
+        // ==========================================
+        
+        async function loadUserData() {
+            if (!currentUser) return;
+            
+            try {
+                // Tenta buscar da tabela profiles
+                if (supabase && !isDemoMode) {
+                    const { data: profile, error } = await supabase
+                        .from('profiles')
+                        .select('credits')
+                        .eq('id', currentUser.id)
+                        .single();
+                    
+                    if (profile) {
+                        userCredits = profile.credits || 0;
+                    } else {
+                        userCredits = currentUser.user_metadata?.credits || 0;
+                    }
+                } else {
+                    userCredits = 5; // Demo
+                }
+                
+                updateDashboardUI();
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+                userCredits = 0;
+            }
+        }
+
+        function updateDashboardUI() {
+            if (currentUser) {
+                const name = currentUser.user_metadata?.full_name || currentUser.email.split('@')[0];
+                document.getElementById('sidebar-name').textContent = name;
+                document.getElementById('sidebar-email').textContent = currentUser.email;
+                document.getElementById('user-credits').textContent = userCredits;
+            }
+        }
+
+        function handleAuthSuccess() {
+            updateUIForLoggedUser();
+            closeModal();
+            const name = currentUser.user_metadata?.full_name || 'Aluno';
+            showToast('Bem-vindo!', `Olá, ${name}! Login realizado.`, 'success');
+            showSection('dashboard');
+        }
+
+        function updateUIForLoggedUser() {
+            document.getElementById('login-btn').style.display = 'none';
+            document.getElementById('user-avatar').style.display = 'flex';
+            document.getElementById('nav-dashboard').style.display = 'block';
+            updateDashboardUI();
+        }
+
+        function checkAuthAndShowDashboard() {
+            if (!currentUser) {
+                openModal();
+                setTimeout(() => {
+                    if (!currentUser) showSection('home');
+                }, 100);
+            }
+        }
+
+        // ==========================================
+        // UI CONTROLS
+        // ==========================================
+        
+        function openModal() {
+            document.getElementById('auth-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('login-form').reset();
+            document.getElementById('register-form').reset();
+            document.querySelectorAll('.form-error').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('.form-success').forEach(el => el.classList.remove('show'));
+        }
+
+        function closeModal() {
+            document.getElementById('auth-modal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('login-form-container').style.display = isLoginMode ? 'block' : 'none';
+            document.getElementById('register-form-container').style.display = isLoginMode ? 'none' : 'block';
+        }
+
+        document.getElementById('auth-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ==========================================
+        // FUNCIONALIDADES
+        // ==========================================
+        
+        function selectLevel(level) {
+            if (!currentUser) {
+                showToast('Atenção', 'Faça login primeiro.', 'error');
+                openModal();
+                return;
+            }
+            showToast('Nível', `Nível ${level} selecionado!`, 'success');
+            setTimeout(() => showSection('pacotes'), 1000);
+        }
+
+        function buyPackage(packageType) {
+            if (!currentUser) {
+                showToast('Atenção', 'Faça login para comprar.', 'error');
+                openModal();
+                return;
+            }
+            
+            const packages = {
+                'avulso': 1,
+                'basico': 3,
+                'intermediario': 5,
+                'premium': 10
+            };
+            
+            showToast('Processando', 'Redirecionando para pagamento...', 'success');
+            
+            // Simulação
+            setTimeout(() => {
+                userCredits += packages[packageType];
+                document.getElementById('user-credits').textContent = userCredits;
+                showToast('Sucesso!', `${packages[packageType]} créditos adicionados!`, 'success');
+            }, 1500);
+        }
+
+        function openScheduleModal() {
+            if (userCredits <= 0) {
+                showToast('Sem créditos', 'Compre créditos primeiro.', 'error');
+                showSection('pacotes');
+                return;
+            }
+            showToast('Agendamento', 'Função em desenvolvimento.', 'success');
+        }
+
+        function showDashboardTab(tab) {
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function toggleUserMenu() {
+            if (currentUser) showSection('dashboard');
+        }
+
+        // ==========================================
+        // UTILITÁRIOS
+        // ==========================================
+        
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        function translateError(errorMessage) {
+            const translations = {
+                'Invalid login credentials': 'Email ou senha incorretos.',
+                'Email not confirmed': 'Email não confirmado. Verifique sua caixa de entrada.',
+                'User already registered': 'Email já cadastrado.',
+                'Password should be at least 6 characters': 'Senha deve ter pelo menos 6 caracteres.',
+                'Unable to validate email address': 'Email inválido.',
+                'Rate limit exceeded': 'Muitas tentativas. Aguarde um momento.',
+                'Network error': 'Erro de conexão. Verifique sua internet.',
+                'Failed to fetch': 'Erro de conexão com o servidor.',
+                'invalid_credentials': 'Credenciais inválidas.'
+            };
+            
+            for (const [key, value] of Object.entries(translations)) {
+                if (errorMessage.includes(key)) return value;
+            }
+            
+            return errorMessage || 'Erro desconhecido. Tente novamente.';
+        }
+
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Aplicação iniciando...');
+            
+            // Inicializa Supabase
+            const initialized = initSupabase();
+            
+            if (initialized) {
+                checkSession();
+                
+                // Listener de mudanças de auth
+                supabase.auth.onAuthStateChange((event, session) => {
+                    console.log('🔄 Auth state changed:', event);
+                    
+                    if (event === 'SIGNED_IN' && session) {
+                        currentUser = session.user;
+                        loadUserData().then(() => updateUIForLoggedUser());
+                    } else if (event === 'SIGNED_OUT') {
+                        currentUser = null;
+                        resetUI();
+                    }
+                });
+            }
+            
+            // Atalho para debug (pressione D)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'd' && e.ctrlKey) {
+                    e.preventDefault();
+                    const debugInfo = document.getElementById('debug-info');
+                    debugInfo.classList.toggle('show');
+                    debugInfo.innerHTML = `
+                        <strong>Debug Info:</strong><br>
+                        Supabase: ${supabase ? 'OK' : 'Falhou'}<br>
+                        Demo Mode: ${isDemoMode}<br>
+                        User: ${currentUser ? currentUser.email : 'Nenhum'}<br>
+                        Credits: ${userCredits}
+                    `;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+```
+
